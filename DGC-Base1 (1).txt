@@ -1,0 +1,345 @@
+# atk 0,75 x # hp 0,76 x / 1 star (+/lv1 )
+# atk, hp 0,44 x / 1 star  (+/lvn up)
+import random
+
+Types = ["Rare", "Epic", "Legendary", "Supreme"]
+Types = random.choice(Types)
+print('Type:', Types)
+
+import random
+
+level = random.randrange(1, 136, 5)  
+print('Level =', level)
+
+import random
+nbH = (
+    list(range(180, 193, 2)) +
+    [193] +
+    list(range(194, 207, 2)) +
+    [207] +
+    list(range(208, 229, 2)) +
+    list(range(229, 251, 1)) +
+    list(range(252, 259, 2)) +
+    list(range(259, 277, 1)) +
+    list(range(284, 299, 1))
+)
+BaseHp= random.choice(nbH)
+
+nbA = (
+    list(range(56, 59, 2)) +
+    list(range(59, 91, 1)) +
+    list(range(178, 335, 6))
+)
+BaseAtk= random.choice(nbA)
+
+atk_new = 0
+hp_new = 0
+# random type buff
+buff_type = random.choice(["atk", "hp"])
+
+# random % buff
+buff_percent = random.choice([0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50])
+
+atk_buff = buff_percent if buff_type == "atk" else 0
+hp_buff  = buff_percent if buff_type == "hp" else 0
+    
+print("Buff:", buff_type, buff_percent, "%")
+#Phase 2: rd e, dmgup,hpup
+import random
+stats = {
+    "Fire":   {"HP": -3,  "ATK": 9},
+    "Wind":   {"HP": -1,  "ATK": 3},
+    "Earth":  {"HP": 7,   "ATK": 11},
+    "Water":  {"HP": 5,   "ATK": 11},
+    "Plant":  {"HP": 4,   "ATK": 10.7},
+    "Metal":  {"HP": 8,   "ATK": 4},
+    "Energy": {"HP": -4,  "ATK": 5.4},
+    "Void":   {"HP": 3,   "ATK": 4},
+    "Light":  {"HP": 4,   "ATK": 3},
+    "Shadow": {"HP": -3,  "ATK": 6},
+    "Prism":  {"HP": -4,  "ATK": 6},
+    "Fabled": {"HP": 20,  "ATK": 12},
+    "Primal": {"HP": 20,  "ATK": 12},
+    "Divine": {"HP": 21,  "ATK": 13.8},
+    "Ancient":{"HP": 23, "ATK": 10 },
+    "Tyrant": {"HP": 23, "ATK": 10 }
+}
+
+e1= None 
+e2= None
+e3= None
+if Types == "Supreme":
+    e1= random.choices(["Tyrant", "Ancient", "Divine" ], weights=[15, 35, 50], k=1)[0]
+
+elif Types == "Legendary":
+    e1= random.choice(["Fabled", "Primal"])
+elif Types == "Epic":
+    e1 = random.choice(list(filter(lambda k: k not in {"Fabled", "Tyrant", "Primal", "Divine", "Ancient"}, stats)))
+elif Types == "Rare":
+    
+    roll = random.random()
+    e1 = random.choice(list(filter(lambda k: k not in {"Fabled", "Tyrant", "Primal", "Divine", "Ancient" }, stats)))
+    if roll < 0.5:
+        e2 = e3 = None
+    elif roll < 0.85:
+        e2 = random.choice(list(filter(lambda k: k not in {"Fabled", "Tyrant", "Primal", "Divine", "Ancient", "Prism", e1 }, stats)))
+        e3 = None
+    else:
+        e2 = random.choice(list(filter(lambda k: k not in {"Fabled", "Tyrant", "Primal", "Divine", "Ancient" , "Prism", e1}, stats)))
+        e3 = random.choice(list(filter(lambda k: k not in {"Fabled", "Tyrant", "Primal", "Divine", "Ancient", "Prism", e1, e2 }, stats)))
+if e1 == "Tyrant":
+    e2 = random.choice(list(filter(lambda k: k not in {"Tyrant", "Divine", "Primal", "Wind"}, stats)))
+    e3 = random.choice(list(filter(lambda k: k not in {"Tyrant", "Divine", "Primal", e1, e2, "Fabled"}, stats)))
+elif e1 == "Ancient":
+    e2 = random.choice(list(filter(lambda k: k not in {"Ancient", "Tyrant", "Fabled", "Primal"}, stats)))
+    e3 = random.choice(list(filter(lambda k: k not in {e1, e2, "Divine", "Prism", "Fabled", "Primal", "Tyrant"}, stats)))
+elif e1 == "Divine":
+    e2 = random.choice(list(filter(lambda k: k not in {"Ancient", "Tyrant", "Divine", "Fabled", "Primal"}, stats)))
+    e3 = random.choice(list(filter(lambda k: k not in {"Ancient", "Tyrant", e1, e2, "Fabled", "Primal", "Prism"}, stats)))
+elif e1 == "Fabled":
+    e2 = random.choice(list(filter(lambda k: k not in {"Ancient", "Tyrant", "Divine", "Primal", e1}, stats)))
+    e3 = random.choice(list(filter(lambda k: k not in {"Ancient", "Prism", "Tyrant", "Primal", "Divine", e1, e2}, stats)))
+elif e1 == "Primal":
+    e2 = random.choice(list(filter(lambda k: k not in {"Ancient", "Tyrant", "Divine", "Primal", "Fabled"}, stats)))
+    e3 = random.choice(list(filter(lambda k: k not in {"Ancient", "Tyrant", "Divine", e1, e2, "Fabled"}, stats)))
+#Phase 3: dmg+, hp+ , else+
+total_hp = (
+    stats.get(e1, {}).get("HP", 0) +
+    stats.get(e2, {}).get("HP", 0) +
+    stats.get(e3, {}).get("HP", 0)
+)
+
+total_atk = (
+    stats.get(e1, {}).get("ATK", 0) +
+    stats.get(e2, {}).get("ATK", 0) +
+    stats.get(e3, {}).get("ATK", 0)
+)
+
+# Phase 4: hp+ech, atk+ech
+import random
+rate_exc = random.randint(1, 16)
+Lv_up= level + rate_exc*2
+print("Star: ", rate_exc)
+if e1 =="Ancient" and e2 == "Divine":
+    Health= round(round(200*1.2**(Lv_up-1))*(round(2*(100+ round(23+ 21+ 1)))/200))
+    Attack= round(round(60*1.2**(Lv_up-1))*(round(60+ round(10+ 13.8 + 6))/60))
+elif e1 == "Ancient" and e2 == "Prism":
+    Health= round(round(200*1.2**(Lv_up-1))*(round(2*(100+ round(20+ 23+ 2)))/200))
+    Attack= round(round(60*1.2**(Lv_up-1))*(round(60+ round(10+ 6+ 13))/60))
+
+elif e1 == "Tyrant" and e2 == "Ancient":
+    Health= round(round(200*1.2**(Lv_up-1))*(round(2*(100+ round(23+ 23+ 3)))/200))
+    Attack= round(round(60*1.2**(Lv_up-1))*(round(60+ round(10+ 10+ 9.7))/60))
+
+elif e1 == "Tyrant" and e2 == "Prism":
+    Health= round(round(200*1.2**(Lv_up-1))*(round(2*(100+ round(285)))/200))
+    Attack= round(round(60*1.2**(Lv_up-1))*(round(60+ round(10+ 12+ 6))/60))
+
+elif e1 == "Divine" and e2 == "Prism":
+    Health= round(round(200*1.2**(Lv_up-1))*(round(2*(100+ round(total_hp)))/200))
+    Attack= round(round(60*1.2**(Lv_up-1))*(round(60+ round(13.8+ 6+2))/60))
+
+elif e1 == "Ancient" and e2 == "Divine" and e3 == "Prism":
+    Health= round(round(200*1.2**(Lv_up-1))*(round(2*(100+ round(23+23-1)))/200))
+    Attack= round(round(60*1.2**(Lv_up-1))*(round(60+ round(10+ 10+ 13.8))/60))
+
+elif e1 == "Primal" and e2 == "Prism":
+    Health= round(round(200*1.2**(Lv_up-1))*(round(2*(100+ round(20+5-4)))/200))
+    Attack= round(round(60*1.2**(Lv_up-1))*(round(60+ round(11+12-5))/60))
+
+elif e1 == "Ancient" and e2 == "Fire" or "Wind" or "Earth" or "Water" or "Energy" or "Plant" or "Metal" or "Void" or "Light" or "Shadow":
+    Health= round(round(200*1.2**(Lv_up-1))*(round(2*(100+ round(23+ 6+ 16)))/200))
+    Attack= round(round(60*1.2**(Lv_up-1))*(round(60+ round(10+ 9+ 10))/60))
+
+elif e1 == "Tyrant" and e2 == "Fire" or "Wind" or "Earth" or "Water" or "Energy" or "Plant" or "Metal" or "Void" or "Light" or "Shadow":
+    Health= round(round(200*1.2**(Lv_up-1))*(round(2*(100+ round(23+ 5+ 20)))/200))
+    Attack= round(round(60*1.2**(Lv_up-1))*(round(60+ round(10+ 9+ 4))/60))
+
+elif e1 == "Tyrant" and e2 == "Fabled":
+    Health= round(round(200*1.2**(Lv_up-1))*(round(2*(100+ round(23+6+20)))/200))
+    Attack= round(round(60*1.2**(Lv_up-1))*(round(60+ round(10+12+8))/60))
+
+else:
+    Health= round(round(200*1.2**(Lv_up-1))*(round(2*(100+ round(total_hp)))/200))
+    Attack= round(round(60*1.2**(Lv_up-1))*(round(60+ round(total_atk))/60))
+
+print("Element 1:", e1)
+print("Element 2:", e2)
+print("Element 3:", e3)
+#Phase 5: sigils + (%)!
+sigils_C = {
+    "Wonder":    {"HP":25 , "ATK":5 },
+    "Mirror":    {"HP":25 , "ATK":5 },
+    "Turtle":    {"HP":25 , "ATK":5 },
+    "Chi":       {"HP":25 , "ATK":5 },
+    "Berserker": {"HP":25 , "ATK":5 },
+    "Acceptance":{"HP":25 , "ATK":5 },
+    "Witchcraft":{"HP":25 , "ATK":5 },
+    "Daredevil": {"HP":25 , "ATK":5 },
+    "Cruelty":   {"HP":25 , "ATK":5 },
+    "Evasion":   {"HP":25 , "ATK":5 },
+    "Subdue":    {"HP":25 , "ATK":5 },
+    "Defiance":  {"HP":25 , "ATK":5 },
+    "Havoc":     {"HP":25 , "ATK":5 },
+    "Rebirth":   {"HP":25 , "ATK":5 }, 
+    "Purity":    {"HP":25 , "ATK":5 }
+}
+    
+
+sigils_U = {
+    "Wonder":    {"HP":115 , "ATK":15 },
+    "Mirror":    {"HP":115 , "ATK":40 },
+    "Turtle":    {"HP":135 , "ATK":10 },
+    "Chi":       {"HP":115 , "ATK":40 },
+    "Berserker": {"HP":100 , "ATK":40 },
+    "Acceptance":{"HP":100 , "ATK":20 },
+    "Witchcraft":{"HP":100 , "ATK":40 },
+    "Daredevil": {"HP":75 , "ATK":15 },
+    "Cruelty":   {"HP":75 , "ATK":7 },
+    "Evasion":   {"HP":115 , "ATK":40 },
+    "Subdue":    {"HP":100 , "ATK":40 },
+    "Defiance":  {"HP":115 , "ATK":40 },
+    "Havoc":     {"HP":75 , "ATK":15 },
+    "Rebirth":   {"HP":100 , "ATK":10 }, 
+    "Purity":    {"HP":75 , "ATK":7 }
+}
+
+sigils_R = {
+    "Wonder":    {"HP":195 , "ATK":65 },
+    "Mirror":    {"HP":195 , "ATK":100 },
+    "Turtle":    {"HP":240 , "ATK":30 },
+    "Chi":       {"HP":195 , "ATK":100 },
+    "Berserker": {"HP":170 , "ATK":95 },
+    "Acceptance":{"HP":170 , "ATK":65 },
+    "Witchcraft":{"HP":170 , "ATK":95 },
+    "Daredevil": {"HP":110 , "ATK":20 },
+    "Cruelty":   {"HP":110 , "ATK":10 },
+    "Evasion":   {"HP":195 , "ATK":100 },
+    "Subdue":    {"HP":170 , "ATK":95 },
+    "Defiance":  {"HP":195 , "ATK":95 },
+    "Havoc":     {"HP":110 , "ATK":30 },
+    "Rebirth":   {"HP":170 , "ATK":30 }, 
+    "Purity":    {"HP":110 , "ATK":10 }
+}
+
+sigils_E = {
+    "Wonder":    {"HP":395 , "ATK":120 },
+    "Mirror":    {"HP":395 , "ATK":235 },
+    "Turtle":    {"HP":500 , "ATK":50 },
+    "Chi":       {"HP":395 , "ATK":235 },
+    "Berserker": {"HP":360 , "ATK":185 },
+    "Acceptance":{"HP":360 , "ATK":120 },
+    "Witchcraft":{"HP":360 , "ATK":185 },
+    "Daredevil": {"HP":300 , "ATK":35 },
+    "Cruelty":   {"HP":300 , "ATK":12 },
+    "Evasion":   {"HP":395 , "ATK":235 },
+    "Subdue":    {"HP":360 , "ATK":185 },
+    "Defiance":  {"HP":395 , "ATK":185 },
+    "Havoc":     {"HP":300 , "ATK":35 },
+    "Rebirth":   {"HP":360 , "ATK":50 }, 
+    "Purity":    {"HP":300 , "ATK":12 }
+}
+
+sigils_L = {
+    "Wonder":    {"HP":650 , "ATK":200 },
+    "Mirror":    {"HP":650 , "ATK":450 },
+    "Turtle":    {"HP":850 , "ATK":120 },
+    "Chi":       {"HP":650 , "ATK":450 },
+    "Berserker": {"HP":600 , "ATK":350 },
+    "Acceptance":{"HP":600 , "ATK":200 },
+    "Witchcraft":{"HP":600 , "ATK":350 },
+    "Daredevil": {"HP":550 , "ATK":70 },
+    "Cruelty":   {"HP":550 , "ATK":15 },
+    "Evasion":   {"HP":650 , "ATK":450 },
+    "Subdue":    {"HP":600 , "ATK":350 },
+    "Defiance":  {"HP":650 , "ATK":350 },
+    "Havoc":     {"HP":550 , "ATK":70 },
+    "Rebirth":   {"HP":600 , "ATK":120 }, 
+    "Purity":    {"HP":550 , "ATK":15 }
+}
+#Phase 6: % up: code: u = o*(1+ X/100)
+import random
+Sgl_1= None
+Sgl_2= None
+pool = ["Wonder", "Mirror", "Turtle", "Chi", "Berserker", 
+        "Acceptance", "Witchcraft", "Daredevil", "Cruelty",
+        "Evasion", "Subdue", "Defiance", "Havoc", "Rebirth", "Purity"]
+Sgl_1= random.choice(pool)
+print("Sigil 1:", Sgl_1)
+Type_s1= ["C", "U", "R", "E", "L"]
+Type_s1= random.choice(Type_s1)
+print("Type:", Type_s1)
+Sgl_2 = random.choice(list(filter(lambda k: k != Sgl_1, pool)))
+print("Type:", Sgl_2)
+Type_s2= ["C", "U", "R", "E", "L"]
+Type_s2= random.choice(Type_s2)
+print("Type:", Type_s2)
+if Type_s1 == "L":
+    Csg_hp1= sigils_L.get(Sgl_1, {}).get("HP", 0)
+    Csg_atk1= sigils_L.get(Sgl_1, {}).get("ATK", 0)
+     
+elif Type_s1 == "E":
+    Csg_hp1= sigils_E.get(Sgl_1, {}).get("HP", 0)
+    Csg_atk1= sigils_E.get(Sgl_1, {}).get("ATK", 0)
+    
+elif Type_s1 == "R":
+    Csg_hp1= sigils_R.get(Sgl_1, {}).get("HP", 0)
+    Csg_atk1= sigils_R.get(Sgl_1, {}).get("ATK", 0)
+   
+elif Type_s1 == "U":
+    Csg_hp1= sigils_U.get(Sgl_1, {}).get("HP", 0)
+    Csg_atk1= sigils_U.get(Sgl_1, {}).get("ATK", 0)
+   
+elif Type_s1 == "C":
+    Csg_hp1= sigils_C.get(Sgl_1, {}).get("HP", 0)
+    Csg_atk1= sigils_C.get(Sgl_1, {}).get("ATK", 0)
+
+if Type_s2 == "L":
+    Csg_hp2= sigils_L.get(Sgl_2, {}).get("HP", 0)
+    Csg_atk2= sigils_L.get(Sgl_2, {}).get("ATK", 0)
+
+elif Type_s2 == "E":
+    Csg_hp2= sigils_E.get(Sgl_2, {}).get("HP", 0)
+    Csg_atk2= sigils_E.get(Sgl_2, {}).get("ATK", 0)
+
+elif Type_s2 == "R":
+    Csg_hp2= sigils_R.get(Sgl_2, {}).get("HP", 0)
+    Csg_atk2= sigils_R.get(Sgl_2, {}).get("ATK", 0)
+
+elif Type_s2 == "U":
+    Csg_hp2= sigils_U.get(Sgl_2, {}).get("HP", 0)
+    Csg_atk2= sigils_U.get(Sgl_2, {}).get("ATK", 0)
+
+elif Type_s2 == "C":
+    Csg_hp2= sigils_C.get(Sgl_2, {}).get("HP", 0)
+    Csg_atk2= sigils_C.get(Sgl_2, {}).get("ATK", 0)
+
+Alp_sg12= Csg_hp1 + Csg_hp2 + hp_buff
+Alt_sg12= Csg_atk1 + Csg_atk2 + atk_buff
+
+Neo_Hp= round(Health*(1 + Alp_sg12/100))
+Neo_Atk= round(Attack*(1+ Alt_sg12/100))
+
+if Neo_Hp > 999 and Neo_Hp <= 999999:
+    print("Hp: ", str(round(Neo_Hp / 1000, 2)) + "K")
+if Neo_Hp > 999999 and Neo_Hp <= 999999999:
+    print("Hp: ", str(round(Neo_Hp / 1000000, 2)) + "M")
+if Neo_Hp > 999999999 and Neo_Hp <= 999999999999:
+    print("Hp: ", str(round(Neo_Hp / 1000000000, 2)) + "B")
+if Neo_Hp > 999999999999 and Neo_Hp <= 999999999999999:
+    print("Hp: ", str(round(Neo_Hp / 1000000000000, 2)) + "T")
+if Neo_Hp > 999999999999999:
+    print("Hp: ", str(round(Neo_Hp / 1000000000000000, 2)) + "Qa")
+
+if Neo_Atk > 999 and Neo_Atk <= 999999:
+    print("Atk: ", str(round(Neo_Atk / 1000, 2)) + "K")
+if Neo_Atk > 999999 and Neo_Atk <= 999999999:
+    print("Atk: ", str(round(Neo_Atk / 1000000, 2)) + "M")
+if Neo_Atk > 999999999 and Neo_Atk <= 999999999999:
+    print("Atk: ", str(round(Neo_Atk / 1000000000, 2)) + "B")
+if Neo_Atk > 999999999999 and Neo_Atk <= 999999999999999:
+    print("Atk: ", str(round(Neo_Atk / 1000000000000, 2)) + "T")
+if Neo_Atk > 999999999999999:
+    print("Atk: ", str(round(Neo_Atk / 1000000000000000, 2)) + "Qa")
+
+
